@@ -584,7 +584,9 @@ Additional PedigreeStyle fields:
   `marker_clearance`, `evaluation_mark_reach`, `pgs_box_near`, `text_width`), `outline_reach`,
   `pgs_values_width`, the SVG's `pt` (no module constant: each function takes it from its style) and
   `_keep_text_scale`. `config.check_text_scale` (both layouts, both renderers, `render_families`).
-  `--text-scale`. `tests/test_text_scale_option.py`
+  `--text-scale`. `tests/test_text_scale_option.py`; the generation gap then also holds the enlarged ID label and
+  every line under it above the sibship line below (`layout._gap_for_text`, `_SIBSHIP_HEIGHT`),
+  `tests/test_text_gap.py`
 - `band_text: str` — "auto" (fit, default), "name_value", "value" or "none" (#55)
 - `show_pgs_values: bool` — write PGS values beside their markers (#54)
 - `phenotype_labels: dict[str, str]` — names shown for columns (#56); everything shown goes through
