@@ -1,0 +1,15 @@
+{
+  "families": 1000,
+  "png_files_written": 1000,
+  "parse_s": 0.02310704201227054,
+  "svg_bytes_first_family": 20829,
+  "png_total_s": 68.5928334579803,
+  "png_per_family_median_s": 0.06878066700301133,
+  "svg_total_s": 1.514536999980919,
+  "svg_per_family_median_s": 0.0015356249641627073,
+  "render_families_png_s": 68.97168029204477,
+  "render_families_png_files": 1000,
+  "render_families_svg_s": 1.621693667024374,
+  "render_families_svg_files": 1000,
+  "peak_rss_mb": 452.953125
+}
