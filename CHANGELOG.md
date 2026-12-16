@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sibship line. The gap now grows until the whole text under each symbol, ID label included, ends
   above that line. Figures at `text_scale` 1.0 and default sizes do not move (`tests/test_text_gap.py`).
 
-## [1.0.0] - 2026-11-27
+## [1.0.0] - 2026-12-15
 
 First stable release. What 1.x keeps stable under Semantic Versioning (exported names, style
 options, CLI options, input formats, SVG hooks, warning and error classes) and what it does not
