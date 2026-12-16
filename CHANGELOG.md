@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-16
 
 ### Fixed
 
@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drawn small with `text_scale` 3.7 had its parents' annotations crossed by their children's
   sibship line. The gap now grows until the whole text under each symbol, ID label included, ends
   above that line. Figures at `text_scale` 1.0 and default sizes do not move (`tests/test_text_gap.py`).
+
+### Added
+
+- `paper/` in the repository (not in the sdist or the wheel): the scripts, synthetic data and
+  Jupyter notebook behind the figures and numbers of the pypedigree paper, pinned to 1.0.0.
 
 ## [1.0.0] - 2026-12-15
 
