@@ -72,9 +72,16 @@ def compute_layout(
     # Step 3: Increase generation gap for what sits below the symbols:
     # notes, annotations and childlessness markers (and, with labels
     # "both", the ID under the number).
-    below = _room_below_labels(family, style, 1 if style.labels == "both" else 0)
+    extra_lines = 1 if style.labels == "both" else 0
+    below = _room_below_labels(family, style, extra_lines)
     if below > 0:
         style = replace(style, generation_gap=style.generation_gap + below)
+    # Text enlarged by text_scale or min_font_size can still outgrow that room:
+    # the whole block, ID label included, must end above the sibship line below.
+    if labels:
+        needed = _gap_for_text(family, style, extra_lines)
+        if needed > style.generation_gap:
+            style = replace(style, generation_gap=needed)
 
     # Step 4: Build node layouts
     nodes = _build_nodes(family, x_positions, generations, style)
@@ -1128,6 +1135,10 @@ def _build_nodes(
 # Room below each line of notes or annotations, beyond its step.
 _LINE_BELOW_MARGIN = 0.05
 
+# Height of a sibship line above its children's symbols, as a fraction of the
+# generation gap.
+_SIBSHIP_HEIGHT = 0.3
+
 
 def _pgs_right_side(family: Family, positions: Mapping[str, float]) -> set[str]:
     """Who draws their PGS box on the right (#78): the right-hand partner of
@@ -1256,6 +1267,41 @@ def _room_below_labels(family: Family, style: PedigreeStyle, extra_lines: int = 
         ),
         default=0.0,
     )
+
+
+def _text_depth(ind: Individual, style: PedigreeStyle, extra_lines: int = 0) -> float:
+    """How far the text under a symbol reaches below it, in layout units: the
+    label's offset, the ID label and every line under it (`symbols.below_label_offsets`),
+    at the style's text sizes and text scale."""
+    size, small = style.text_size(), style.text_size(symbols.SMALL_TEXT_SCALE)
+    upp = symbols.units_per_point(style.text_scale)
+    lines = symbols.text_lines_below(ind) + extra_lines
+    if not lines:
+        return style.label_offset + symbols.TEXT_LINE_HEIGHT_EM * size * upp
+    last = symbols.below_label_offsets(size, [small] * lines, upp)[-1]
+    return style.label_offset + last + symbols.TEXT_LINE_HEIGHT_EM * small * upp
+
+
+def _gap_for_text(family: Family, style: PedigreeStyle, extra_lines: int = 0) -> float:
+    """The smallest generation gap at which every labelled individual's text,
+    ID label included, ends `_LINE_BELOW_MARGIN` above the sibship line of the
+    row below (`_SIBSHIP_HEIGHT` of the gap above its symbols).
+
+    `_room_below_labels` counts the lines under the label in fixed steps, which
+    is enough at the default sizes; a label enlarged by `text_scale` (#145) or
+    `min_font_size` is not, and its text ran into the sibship line below.
+    """
+    depth = max(
+        (
+            _text_depth(ind, style, extra_lines) + symbols.childless_depth(ind.notation)
+            for ind in family.individuals.values()
+            if not ind.is_phantom and not ind.is_unknown_offspring
+        ),
+        default=0.0,
+    )
+    if not depth:
+        return 0.0
+    return (style.shape_size + depth + _LINE_BELOW_MARGIN) / (1 - _SIBSHIP_HEIGHT)
 
 
 def _individual_line_style(family: Family, child_id: str) -> LineStyle:
@@ -1392,7 +1438,7 @@ def _compute_edges(
         child_y = -child_gen * style.generation_gap
 
         # Descent goes from relationship line down to sibship level
-        descent_bottom_y = child_y + half_shape + style.generation_gap * 0.3
+        descent_bottom_y = child_y + half_shape + style.generation_gap * _SIBSHIP_HEIGHT
         descent_bottom_y -= (lanes or {}).get(union.partner_ids, 0.0)
 
         # For consanguinous unions, start below the bottom double-line
@@ -1798,7 +1844,7 @@ def _compute_twin_connectors(
         child_y = -child_gen * style.generation_gap
 
         # Convergence at sibship level (same formula as _compute_edges)
-        descent_bottom_y = child_y + half_shape + style.generation_gap * 0.3
+        descent_bottom_y = child_y + half_shape + style.generation_gap * _SIBSHIP_HEIGHT
         if lanes:
             parents = next(
                 (u.partner_ids for u in family.unions if group_ids & set(u.children_ids)), None
