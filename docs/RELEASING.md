@@ -139,5 +139,12 @@ If a release does not appear on Zenodo, check the webhook deliveries in
 **Settings → Webhooks**: Zenodo acts on the `release` event with action
 `published` (a 500 on the `released` action is harmless).
 
+If the `published` delivery itself failed (a 500) and Zenodo lists the release as
+"Received" with no DOI, redelivering it does not help: Zenodo answers 409, as it
+already has an entry for that release. Delete the GitHub **release** (not the tag),
+then publish it again on the same tag with the same title, notes and files. Zenodo
+sees a new release and archives it within a minute. PyPI is not touched, since
+`release.yml` runs on the tag push, not on the release (1.0.0, 2026-12-15).
+
 GitHub reads `CITATION.cff` and shows a **Cite this repository** button on the
 repository page.
